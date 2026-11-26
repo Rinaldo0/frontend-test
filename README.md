@@ -1,84 +1,62 @@
-# | Frontend na DevPartner
+# Post-it Notas
 
-## | Sobre a DevPartner
+App de notas simples no estilo post-it para **iOS** e **Android** (também roda no navegador), feito com **Expo / React Native** e TypeScript.
 
-A relação de parceria estabelecida com o cliente é o ativo mais importante para a DevPartner. É o motor que leva a empresa a conhecer a fundo os negócios do cliente e, junto com ele, desenhar a melhor solução que atenda as suas necessidades.
+## Recursos
 
-"A nossa filosofia é a de viver o dia a dia do cliente, conhecer o seu negócio, estar ao seu lado e compreender as suas necessidades para ter a certeza de que vamos produzir o melhor resultado. Ser parceiro é isso!"  
- ***Eduardo Silvestri, Presidente da [DevPartner](http://devpartner.com.br/)***
+- Criar, editar e excluir notas — salvamento automático; nota vazia é descartada
+- 6 cores de post-it (amarelo, rosa, azul, verde, laranja, roxo)
+- Fixar notas no topo (seção "Fixadas")
+- Busca por texto, sem diferenciar maiúsculas nem acentos ("cafe" encontra "Café")
+- Arrastar e soltar para reorganizar o mural (pressione e segure uma nota)
+- Tema claro/escuro seguindo o sistema
+- Tudo salvo no aparelho (offline, sem conta)
 
-## | Teste FrontEnd para o DevPartner
-Essa teste consiste em entendermos um pouco mais sobre seus conhecimentos com [HTML](https://www.w3schools.com/tags/default.asp), [CSS](https://www.w3schools.com/cssref/default.asp),
-[JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Language_Resources), Código responsivo, suporte a crossbrowser, [Angularjs](https://github.com/angular/angular.js) e lógica.
+## Como rodar
 
-## | Orientações
-Primeiramente, faça um fork e clone do projeto;
-Crie uma branch com o seu nome e sobre nome e depois instale as dependências.   
-
-**1. Dê um like e um Fork =)**
-
-![alt text](./assets/image01.png "imagem fork")
-
-**2. Clone do Projeto**
-```sh
-git clone "https://github.com/**seu-usuario**/frontend-test.git"
-```
-*no lugar do "seu-usuario" coloque o seu usuário do github :)
-
-**3. Criando nova Branch**
-```sh
-git checkout -b "meunomeEsobrenome"
-```
-**4. Instalando as dependências**
+Requisitos: Node.js 20+.
 
 ```sh
 npm install
+npx expo start
 ```
 
-**5. Agora é rodar a aplicação**
+- **No celular:** instale o app **Expo Go** (App Store / Play Store) e leia o QR code que aparece no terminal. Funciona para iOS sem precisar de Mac.
+- **Emuladores:** pressione `a` (Android Emulator) ou `i` (iOS Simulator, só no macOS) no terminal.
+- **Navegador:** pressione `w`.
+
+## Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm start` | Inicia o servidor de desenvolvimento do Expo |
+| `npm test` | Testes (Jest + Testing Library) |
+| `npm run typecheck` | Checagem de tipos (TypeScript) |
+| `npm run lint` | Lint (ESLint) |
+
+## Gerar o app para as lojas
+
+Os builds são feitos na nuvem com o **EAS Build** (não precisa de Xcode nem Android Studio):
+
 ```sh
-npm start
+npx eas-cli@latest login
+npx eas-cli@latest build -p android   # .aab para a Play Store
+npx eas-cli@latest build -p ios       # requer conta Apple Developer
 ```
 
-***Observação:** fique a vontade para persisitir os dados no banco que for da sua preferência. Aqui usamos MS-SQL e similares mas também curtimos NOSQL*
+Os identificadores do app estão em `app.json` (`com.rinaldo.postitnotas`); troque-os antes de publicar, se quiser.
 
-A sua primeira interação será com a página de Login, para facilitar deixamos padráo usuário **admin** e senha **admin**.
+## Estrutura
 
-### Depois do setup você precisará seguir as seguintes instruções, para construir a aplicação:
-
-1. Desenvolver a página - contamos com a sua criatividade e senso de coerência.
-2. Criar um JavaScript usando o Angularjs que faça o CRUD (Create, Read, Update and Delete) utilizando como fonte o arquivo **/galeria.json** localizado em **/devpartner/Devpartner-PortalAdmin/data**.
-  * Apresentar os dados do arquivo json nas telas de **index**, **create** e **edit**.
-3.  **NÃO** alterar o arquivo **galeria.json**. Em hipótese nenhuma!
-4. Se for preciso modificar a estrutura e workflow, atualizar o README.
-5. Submeta o Pull Request e envie um email para **fabiana.carvalhal@devpartner.com.br e samara.freitas@devpartner.com.br** :D
-
-O que acontece depois ?
-Avaliaremos a sua **Pull Request** e se estiver atendendo os requisitos obrigatórios, marcaremos uma apresentação do exercício, afinal de contas, ninguém melhor que próprio desenvolvedor para explicar o seu projeto =)
-*fique tranquilo já passamos por isso também*
-
-## | Requisitos obrigatórios
-1. Escrever o código com Angularjs  ;)
-2. Semântica Web 
-3. CRUD funcionando!
-4. Suporte para IE11 e multiplataforma (crossbrowser web / mobile - Responsivo).
-5. Procure manter a estrutura do projeto.
-
-## | Requisitos extras 
-1. Automação de tarefas. (Gulp? Grunt? Webpack? :D)
-2. Documentação
-3. Testes automatizados
-4. Template Engines (underscore, mustache, ou outras de sua preferência)
-5. Performance
-
-## | Quer impressionar ?
-1. Melhore nosso projeto base para testes de front-end (*melhorias relevantes, por favor*)
-2. Demonstre domínio na stack proposta (**menos *import modules*** e **mais domínio da stack**)
-
-## | Ferramenta de Desenvolvimento
-
-Fique a vontade para usar a ferramenta mais confortável para você ;)   
-Aqui usamos muito o [Visual Studio](https://www.visualstudio.com/) e [VS Code](https://code.visualstudio.com/).
-
-
-<sub>Os dados presentes neste teste são totalmente fictícios.</sub>
+```
+src/
+  app/                 # telas (Expo Router)
+    _layout.tsx        # navegação + tema
+    index.tsx          # mural de notas
+    note/[id].tsx      # editor ("new" cria uma nota)
+  components/          # NoteCard, ColorPicker, SearchBar, EmptyState
+  store/notes.ts       # estado (Zustand) persistido no AsyncStorage
+  theme/               # cores e tema claro/escuro
+  utils/notes.ts       # busca, ordenação e helpers
+  __tests__/           # testes
+```
