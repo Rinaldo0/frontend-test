@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -89,3 +90,13 @@ export const useNotesStore = create<NotesState>()(
     },
   ),
 );
+
+// Hospedeiros web (ex.: uma prévia embutida) podem guardar as notas em outro lugar e, depois que o
+// app já iniciou, pedir que a store releia o armazenamento. Antes de a store existir não é preciso:
+// ela lê o armazenamento já atualizado ao iniciar.
+if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('postit:rehydrate', () => {
+    void useNotesStore.persist.rehydrate();
+  });
+  (window as unknown as { __postitStoreReady?: boolean }).__postitStoreReady = true;
+}

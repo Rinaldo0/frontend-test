@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
@@ -12,11 +11,8 @@ import { SearchBar } from '@/components/search-bar';
 import { useNotesStore } from '@/store/notes';
 import { useAppTheme } from '@/theme/use-app-theme';
 import type { Note } from '@/types';
+import { openNote } from '@/utils/navigation';
 import { searchNotes, splitNotes } from '@/utils/notes';
-
-function openNote(id: string) {
-  router.push({ pathname: '/note/[id]', params: { id } });
-}
 
 function tapFeedback() {
   if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

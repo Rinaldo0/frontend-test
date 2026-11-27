@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useCanGoBack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -16,15 +16,46 @@ import { ColorPicker } from '@/components/color-picker';
 import { useNotesStore } from '@/store/notes';
 import { useAppTheme } from '@/theme/use-app-theme';
 import type { NoteColor } from '@/types';
+import { goToBoard } from '@/utils/navigation';
 
 const DELETE_TITLE = 'Excluir nota?';
 const DELETE_MESSAGE = 'Esta ação não pode ser desfeita.';
 
+function BoardButton({ color }: { color: string }) {
+  return (
+    <Pressable
+      testID="back-to-board"
+      accessibilityRole="button"
+      accessibilityLabel="Voltar ao mural"
+      hitSlop={10}
+      onPress={goToBoard}
+      style={styles.boardButton}>
+      <Text style={[styles.boardButtonText, { color }]}>‹ Mural</Text>
+    </Pressable>
+  );
+}
+
 export default function NoteScreen() {
+  const theme = useAppTheme();
   const hydrated = useNotesStore((s) => s.hydrated);
   const { id } = useLocalSearchParams<{ id: string }>();
-  // Espera os dados salvos carregarem para iniciar o editor com o conteúdo certo.
-  return hydrated ? <NoteEditor routeId={id} /> : null;
+  // Aberta direto (link, recarga da página) não há mural por baixo e o botão "voltar" padrão some:
+  // nesse caso mostramos um próprio, para a tela nunca ser um beco sem saída.
+  const canGoBack = useCanGoBack();
+
+  return (
+    <>
+      <Stack.Screen
+        options={{ headerLeft: canGoBack ? undefined : () => <BoardButton color={theme.noteText} /> }}
+      />
+      {/* Espera os dados salvos carregarem para iniciar o editor com o conteúdo certo. */}
+      {hydrated ? (
+        <NoteEditor routeId={id} />
+      ) : (
+        <View style={[styles.flex, { backgroundColor: theme.background }]} />
+      )}
+    </>
+  );
 }
 
 function NoteEditor({ routeId }: { routeId: string }) {
@@ -74,10 +105,19 @@ function NoteEditor({ routeId }: { routeId: string }) {
     else setDraftPinned(!pinned);
   };
 
+  // A nota já é gravada a cada alteração; "Salvar" confirma e volta ao mural.
+  const onSave = () => {
+    if (noteId && !text.trim()) {
+      removeNote(noteId);
+      idOnExit.current = null;
+    }
+    goToBoard();
+  };
+
   const deleteNote = () => {
     if (noteId) removeNote(noteId);
     idOnExit.current = null;
-    router.back();
+    goToBoard();
   };
 
   const onDelete = () => {
@@ -95,6 +135,13 @@ function NoteEditor({ routeId }: { routeId: string }) {
     return (
       <View style={[styles.missing, { backgroundColor: theme.background }]}>
         <Text style={{ color: theme.textMuted }}>Esta nota não existe mais.</Text>
+        <Pressable
+          testID="back-to-board-missing"
+          accessibilityRole="button"
+          onPress={goToBoard}
+          style={[styles.missingButton, { backgroundColor: theme.accent }]}>
+          <Text style={{ color: theme.onAccent, fontWeight: '600' }}>Voltar ao mural</Text>
+        </Pressable>
       </View>
     );
   }
@@ -128,6 +175,15 @@ function NoteEditor({ routeId }: { routeId: string }) {
                 hitSlop={8}
                 onPress={onDelete}>
                 <Text style={styles.actionIcon}>🗑️</Text>
+              </Pressable>
+              <Pressable
+                testID="save-note"
+                accessibilityRole="button"
+                accessibilityLabel="Salvar nota"
+                hitSlop={6}
+                onPress={onSave}
+                style={[styles.saveButton, { backgroundColor: theme.noteText }]}>
+                <Text style={[styles.saveText, { color: background }]}>Salvar</Text>
               </Pressable>
             </View>
           ),
@@ -175,11 +231,14 @@ function NoteEditor({ routeId }: { routeId: string }) {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <ColorPicker value={color} onChange={onChangeColor} />
-        {note && (
-          <Text style={[styles.meta, { color: theme.noteText }]}>
-            Editada em {new Date(note.updatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
-          </Text>
-        )}
+        <Text testID="save-status" style={[styles.meta, { color: theme.noteText }]}>
+          {note
+            ? `Salvo automaticamente · ${new Date(note.updatedAt).toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}`
+            : 'Escreva algo para criar a nota'}
+        </Text>
       </View>
     </KeyboardAvoidingView>
   );
@@ -187,9 +246,14 @@ function NoteEditor({ routeId }: { routeId: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  actions: { flexDirection: 'row', gap: 20, paddingHorizontal: 8 },
+  missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
+  missingButton: { paddingVertical: 12, paddingHorizontal: 20, borderRadius: 10 },
+  boardButton: { paddingHorizontal: 8, paddingVertical: 6 },
+  boardButtonText: { fontSize: 17, fontWeight: '600' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: 8 },
   actionIcon: { fontSize: 20 },
+  saveButton: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 18 },
+  saveText: { fontSize: 15, fontWeight: '700' },
   input: {
     flex: 1,
     fontSize: 18,
@@ -198,9 +262,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 720,
     alignSelf: 'center',
+    outlineWidth: 0,
   },
   footer: { paddingTop: 12, gap: 10, alignItems: 'center' },
-  meta: { fontSize: 12, opacity: 0.6 },
+  meta: { fontSize: 13, opacity: 0.7 },
   confirm: {
     marginHorizontal: 16,
     padding: 14,

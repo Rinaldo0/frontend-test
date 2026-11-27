@@ -4,7 +4,7 @@ App de notas simples no estilo post-it para **iOS** e **Android** (também roda 
 
 ## Recursos
 
-- Criar, editar e excluir notas — salvamento automático; nota vazia é descartada
+- Criar, editar e excluir notas — botão **Salvar** (que volta ao mural) e salvamento automático a cada alteração; nota vazia é descartada
 - 6 cores de post-it (amarelo, rosa, azul, verde, laranja, roxo)
 - Fixar notas no topo (seção "Fixadas")
 - Busca por texto, sem diferenciar maiúsculas nem acentos ("cafe" encontra "Café")
